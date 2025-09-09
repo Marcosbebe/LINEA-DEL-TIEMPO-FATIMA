@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Línea de Tiempo - Evolución de la Calidad</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d, #00d2ff, #3a7d44);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #333;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .contenedor {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      color: #1a2a6c;
+      margin-bottom: 10px;
+      font-size: 3rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .subtitle {
+      color: #555;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+
+    .deadline {
+      background: linear-gradient(45deg, #ffeb3b, #ff9800);
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      color: #333;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .timeline {
+      position: relative;
+      padding: 40px 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(to bottom, #1a2a6c, #b21f1f, #fdbb2d, #00d2ff);
+      transform: translateX(-50%);
+      border-radius: 3px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .timeline-item {
+      width: 50%;
+      padding: 20px 40px;
+      position: relative;
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-item:nth-child(odd) {
+      left: 0;
+      text-align: right;
+    }
+
+    .timeline-item:nth-child(even) {
+      left: 50%;
+    }
+
+    .timeline-content {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-left: 5px solid #1a2a6c;
+      position: relative;
+    }
+
+    .timeline-content:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .timeline-year {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #1a2a6c;
+      margin-bottom: 15px;
+    }
+
+    .timeline-title {
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+      color: #b21f1f;
+      font-weight: bold;
+    }
+
+    .timeline-desc {
+      line-height: 1.7;
+      margin-bottom: 20px;
+      color: #555;
+    }
+
+    .timeline-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease;
+    }
+
+    .timeline-image:hover {
+      transform: scale(1.05);
+    }
+
+    .timeline-icon {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.3);
+      font-size: 28px;
+      color: white;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+
+    .timeline-item:nth-child(odd) .timeline-icon {
+      right: -35px;
+    }
+
+    .timeline-item:nth-child(even) .timeline-icon {
+      left: -35px;
+    }
+
+    .timeline-contributions {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border-left: 3px solid #fdbb2d;
+    }
+
+    .timeline-contributions h3 {
+      color: #1a2a6c;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .timeline-contributions ul {
+      padding-left: 20px;
+    }
+
+    .timeline-contributions li {
+      margin-bottom: 8px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      padding: 25px;
+      background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(26,42,108,0.8));
+      color: white;
+      border-radius: 15px;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 900px) {
+      .timeline::before {
+        left: 30px;
+      }
+
+      .timeline-item {
+        width: 100%;
+        padding-left: 80px;
+        padding-right: 20px;
+        left: 0 !important;
+        text-align: left !important;
+      }
+
+      .timeline-item .timeline-icon {
+        left: 15px !important;
+        right: auto !important;
+      }
+
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+    <header>
+      <h1>Evolución de los Precursores y Filosofías de la Calidad</h1>
+      <p class="subtitle">Línea de tiempo desde los artesanos medievales hasta las metodologías modernas</p>
+      <p class="deadline"><i class="fas fa-clock"></i> Actualizado 2025</p>
+    </header>
+
+    <div class="timeline">
+
+      <!-- Artesanos Medievales -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">~1450</div>
+          <h2 class="timeline-title">Artesanos Medievales</h2>
+          <img src="https://images.unsplash.com/photo-1580598044901-cb846293c38c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=900&q=80" class="timeline-image" alt="Artesanos medievales">
+          <p class="timeline-desc">Los gremios medievales controlaban rigurosamente la producción y garantizaban la calidad mediante reglas estrictas. Los aprendices eran supervisados por maestros artesanos durante años antes de poder establecerse por su cuenta, asegurando que se mantuvieran los estándares de excelencia. Cada artesano ponía su marca personal en los productos, estableciendo así un sistema de responsabilidad y trazabilidad.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Establecimiento de estándares de calidad por gremios</li>
+              <li>Sistema de aprendizaje para transferir conocimiento</li>
+              <li>Marcas de artesano para identificar el origen y responsabilidad</li>
+              <li>Control de calidad mediante inspección visual y pruebas funcionales</li>
+              <li>Especialización por oficios y desarrollo de expertise</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-hammer"></i></div>
+      </div>
+
+      <!-- Revolución Industrial -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1760 - 1840</div>
+          <h2 class="timeline-title">Revolución Industrial</h2>
+          <img src="https://images.unsplash.com/photo-1507238691740-187c5b436213?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=900&q=80" class="timeline-image" alt="Revolución Industrial">
+          <p class="timeline-desc">La producción en masa exigió la implementación de inspecciones básicas para asegurar uniformidad en los productos. Surge la figura del inspector de calidad en fábricas textiles y metalúrgicas, marcando el inicio del control de calidad formal en entornos industriales. La especialización del trabajo y la estandarización de componentes intercambiables fueron innovaciones cruciales que permitieron la producción a gran escala con calidad consistente.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Introducción de la especialización laboral</li>
+              <li>Primeros sistemas de inspección formal</li>
+              <li>Estandarización de componentes intercambiables</li>
+              <li>Primeros intentos de medición y tolerancias</li>
+              <li>División del trabajo en tareas específicas</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-industry"></i></div>
+      </div>
+
+      <!-- Frederick Taylor -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1900</div>
+          <h2 class="timeline-title">Frederick Taylor</h2>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/32/Frederick_Winslow_Taylor.jpg" class="timeline-image" alt="Frederick Taylor">
+          <p class="timeline-desc">Considerado el padre de la administración científica. Introdujo estudios de tiempos y movimientos, promoviendo la eficiencia y un enfoque sistemático en los procesos productivos. Su libro "The Principles of Scientific Management" (1911) sentó las bases para la gestión moderna de operaciones. Taylor propuso que la eficiencia organizacional podía mejorarse mediante la aplicación del método científico al análisis del trabajo.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Administración científica</li>
+              <li>Estudios de tiempos y movimientos</li>
+              <li>División sistemática del trabajo</li>
+              <li>Estandarización de herramientas y procedimientos</li>
+              <li>Selección científica y entrenamiento de trabajadores</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-cogs"></i></div>
+      </div>
+
+      <!-- Henry Ford -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1913</div>
+          <h2 class="timeline-title">Henry Ford</h2>
+          <img src="https://images.unsplash.com/photo-1580273917196-fc0a6ab2c760?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=900&q=80" class="timeline-image" alt="Henry Ford">
+          <p class="timeline-desc">Revolucionó la producción industrial con la línea de ensamblaje móvil, implementando controles de calidad en cada etapa del proceso. Aunque no es conocido específicamente por teorías de calidad, su enfoque en la estandarización y eficiencia influyó enormemente en los sistemas de producción modernos. Ford redujo el tiempo de ensamblaje de un automóvil de 12 horas a solo 93 minutos, demostrando el poder de la estandarización y la especialización.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Línea de ensamblaje móvil</li>
+              <li>Estandarización extrema de componentes</li>
+              <li>Control de calidad en proceso</li>
+              <li>Reducción de costos mediante eficiencia</li>
+              <li>Producción en masa accesible</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-car"></i></div>
+      </div>
+
+      <!-- Walter Shewhart -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1924</div>
+          <h2 class="timeline-title">Walter Shewhart</h2>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Walter_A._Shewhart.jpg" class="timeline-image" alt="Walter Shewhart">
+          <p class="timeline-desc">Introdujo los gráficos de control y el control estadístico de procesos en Bell Telephone Laboratories, diferenciando entre variaciones comunes (propias del proceso) y especiales (causadas por factores externos). Sus trabajos sentaron las bases para el control estadístico de calidad moderno. Shewhart es considerado el padre del control estadístico de procesos (SPC) y su trabajo influyó directamente en Deming y otros gigantes de la calidad.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Gráficos de control estadístico</li>
+              <li>Concepto de variación común y especial</li>
+              <li>Ciclo PDSA (Plan-Do-Study-Act)</li>
+              <li>Control estadístico de procesos (SPC)</li>
+              <li>Aplicación de métodos estadísticos a la industria</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-chart-line"></i></div>
+      </div>
+
+      <!-- Deming -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1950</div>
+          <h2 class="timeline-title">W. Edwards Deming</h2>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/bd/W._Edwards_Deming.jpg" class="timeline-image" alt="Deming">
+          <p class="timeline-desc">Llevó sus enseñanzas a Japón tras la Segunda Guerra Mundial, introduciendo los 14 puntos de la gestión de calidad y el ciclo PDCA (Plan-Do-Check-Act), base del Kaizen. Enfocó la calidad no como un resultado sino como un proceso de mejora continua que involucraba a toda la organización. Deming enseñó que el 94% de los problemas de calidad eran responsabilidad del sistema, no de los trabajadores, cambiando radicalmente la perspectiva sobre la gestión de calidad.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Los 14 puntos para la gestión de calidad</li>
+              <li>Ciclo PDCA (Plan-Do-Check-Act)</li>
+              <li>Sistema de conocimiento profundo</li>
+              <li>Énfasis en el liderazgo y reducción del miedo</li>
+              <li>Revolución de la calidad en Japón</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-check-circle"></i></div>
+      </div>
+
+      <!-- Juran -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1954</div>
+          <h2 class="timeline-title">Joseph Juran</h2>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Joseph_M._Juran.jpg" class="timeline-image" alt="Juran">
+          <p class="timeline-desc">Formuló la Trilogía de Juran: planificación, control y mejora de la calidad, enfatizando el papel de la alta dirección. Introdujo el principio de Pareto a la gestión de calidad (80% de los problemas son causados por 20% de las causas). Destacó que la calidad debe estar alineada con los objetivos empresariales. Juran definió la calidad como "aptitud para el uso", enfocándose en las necesidades del cliente.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Trilogía de la calidad (planificación, control, mejora)</li>
+              <li>Aplicación del principio de Pareto a la calidad</li>
+              <li>Manual de Control de Calidad (1951)</li>
+              <li>Concepto de "aptitud para el uso"</li>
+              <li>Enfoque en el rol de la alta dirección en calidad</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-balance-scale"></i></div>
+      </div>
+
+      <!-- Feigenbaum -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1956</div>
+          <h2 class="timeline-title">Armand V. Feigenbaum</h2>
+          <img src="https://asq.org/qualityprogress/2018/06/faces-of-quality/armand-v-feigenbaum/_jcr_content/par/articlebody/image.img.jpg/1540927733552.jpg" class="timeline-image" alt="Armand Feigenbaum">
+          <p class="timeline-desc">Introdujo el concepto de Control Total de Calidad (TQC), proponiendo que la calidad es responsabilidad de todos los departamentos y de toda la gente de la empresa, no solo del departamento de calidad. Su libro "Total Quality Control" se convirtió en un texto fundamental. Feigenbaum enfatizó que la calidad debía comenzar con el diseño del producto y terminar solo cuando el producto estuviera en manos de un cliente satisfecho.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Concepto de Control Total de Calidad (TQC)</li>
+              <li>Calidad como responsabilidad de toda la organización</li>
+              <li>Los 19 pasos para el mejoramiento de la calidad</li>
+              <li>Énfasis en la medición de costos de calidad</li>
+              <li>Integración de calidad en todas las funciones</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-clipboard-list"></i></div>
+      </div>
+
+      <!-- Ishikawa -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1960</div>
+          <h2 class="timeline-title">Kaoru Ishikawa</h2>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/5/52/Kaoru_Ishikawa.jpg" class="timeline-image" alt="Ishikawa">
+          <p class="timeline-desc">Creador del diagrama de causa-efecto (espina de pescado o diagrama de Ishikawa). Impulsó los círculos de calidad y la idea de que "el siguiente proceso es tu cliente". Promovió la participación de todos los empleados en el mejoramiento de la calidad y enfatizó que la calidad comienza con la educación. Ishikawa fue fundamental en el desarrollo del enfoque de calidad japonés y popularizó las 7 herramientas básicas de calidad.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Diagrama de causa-efecto (espina de pescado)</li>
+              <li>Círculos de calidad</li>
+              <li>Las 7 herramientas básicas de calidad</li>
+              <li>Enfoque company-wide quality control</li>
+              <li>Filosofía de "la siguiente operación es tu cliente"</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-project-diagram"></i></div>
+      </div>
+
+      <!-- Crosby -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1979</div>
+          <h2 class="timeline-title">Philip B. Crosby</h2>
+          <img src="https://asq.org/qualityprogress/2018/06/faces-of-quality/philip-b-crosby/_jcr_content/par/articlebody/image.img.jpg/1540927733718.jpg" class="timeline-image" alt="Philip Crosby">
+          <p class="timeline-desc">Popularizó conceptos como "Calidad es Cumplimiento de Requisitos", "Cero Defectos" y "La calidad es gratis". Su enfoque se centraba en la prevención más que en la detección, argumentando que los costos de prevención son menores que los costos de fallas. Su libro "Quality is Free" se convirtió en un best-seller. Crosby propuso que hacer las cosas bien desde el principio siempre es más económico que corregir errores después.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Concepto de "Cero Defectos"</li>
+              <li>"La calidad es gratis" (Quality is Free)</li>
+              <li>Los 4 absolutos de la calidad</li>
+              <li>Énfasis en la prevención sobre la inspección</li>
+              <li>Medición de calidad mediante el precio del incumplimiento</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-dollar-sign"></i></div>
+      </div>
+
+      <!-- Taguchi -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1980</div>
+          <h2 class="timeline-title">Genichi Taguchi</h2>
+          <img src="https://asq.org/qualityprogress/2018/06/faces-of-quality/genichi-taguchi/_jcr_content/par/articlebody/image.img.jpg/1540927733661.jpg" class="timeline-image" alt="Genichi Taguchi">
+          <p class="timeline-desc">Desarrolló la función de pérdida de Taguchi, que cuantifica la pérdida financiera que sufre la sociedad cuando un producto se desvía de su objetivo de calidad. Promovió el diseño robusto de productos y procesos que sean insensibles a factores ambientales y de variación, reduciendo costos y mejorando calidad. Los métodos de Taguchi revolucionaron el diseño de experimentos en ingeniería de calidad.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Función de pérdida de calidad</li>
+              <li>Diseño robusto de parámetros</li>
+              <li>Diseño de experimentos para mejorar calidad</li>
+              <li>Control de calidad en la etapa de diseño</li>
+              <li>Enfoque en la reducción de variabilidad</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-flask"></i></div>
+      </div>
+
+      <!-- Metodologías modernas -->
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <div class="timeline-year">1990 - 2025</div>
+          <h2 class="timeline-title">Metodologías Modernas</h2>
+          <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80" class="timeline-image" alt="Lean Six Sigma">
+          <p class="timeline-desc">Se consolidan estándares como ISO 9001, Six Sigma, Lean Manufacturing, TQM y metodologías ágiles que priorizan mejora continua, reducción de desperdicios y satisfacción del cliente. La calidad evoluciona hacia enfoques integrales que consideran sostenibilidad, experiencia del cliente y adaptabilidad en entornos VUCA (Volátiles, Inciertos, Complejos y Ambiguos). La era digital incorpora analítica de datos, inteligencia artificial y automatización en los sistemas de gestión de calidad.</p>
+          <div class="timeline-contributions">
+            <h3>Principales contribuciones:</h3>
+            <ul>
+              <li>Six Sigma (reducción de variación)</li>
+              <li>Lean Manufacturing (eliminación de desperdicios)</li>
+              <li>Normas ISO 9000 y otras normas de sistemas de gestión</li>
+              <li>Integración de calidad con sostenibilidad y responsabilidad social</li>
+              <li>Enfoques ágiles y adaptativos para gestión de calidad</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-icon"><i class="fas fa-lightbulb"></i></div>
+      </div>
+
+    </div>
+
+    <footer>
+      <p>© 2025 - Línea de Tiempo sobre Evolución de la Calidad</p>
+      <p>Trabajo académico mejorado - Creatividad y profundidad añadidas</p>
+    </footer>
+  </div>
+
+  <script>
+    // Animación de aparición de elementos al hacer scroll
+    document.addEventListener('DOMContentLoaded', function() {
+      const timelineItems = document.querySelectorAll('.timeline-item');
+      
+      function checkVisibility() {
+        timelineItems.forEach(item => {
+          const position = item.getBoundingClientRect();
+          
+          // Si el elemento está visible en la ventana
+          if(position.top < window.innerHeight - 100) {
+            item.classList.add('visible');
+          }
+        });
+      }
+      
+      // Verificar visibilidad al cargar y al hacer scroll
+      checkVisibility();
+      window.addEventListener('scroll', checkVisibility);
+    });
+  </script>
+</body>
+</html>
